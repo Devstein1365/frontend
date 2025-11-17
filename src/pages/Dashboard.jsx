@@ -7,10 +7,18 @@ import {
   QuickActions,
   DashboardHeader,
 } from "../components/dashboard";
+import { Modal } from "../components/ui";
+import NewTransactionForm from "../components/forms/NewTransactionForm";
+import IncomePage from "./IncomePage";
+import ExpensePage from "./ExpensePage";
+import TransfersPage from "./TransfersPage";
+import GiftsPage from "./GiftsPage";
 
 const Dashboard = () => {
   const [activeSection, setActiveSection] = useState("overview");
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [showTransactionModal, setShowTransactionModal] = useState(false);
+  const [transactionType, setTransactionType] = useState("income");
 
   // Sample data — will come from backend API
   const stats = {
@@ -60,12 +68,18 @@ const Dashboard = () => {
     },
   ];
 
-  const handleNewTransaction = () => {
-    console.log("Open new transaction modal");
+  const handleNewTransaction = (type = "income") => {
+    setTransactionType(type);
+    setShowTransactionModal(true);
+  };
+
+  const handleTransactionSubmit = (data) => {
+    console.log("New transaction:", data);
+    // TODO: Send to backend API
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F8F7] flex">
+    <div className="min-h-screen bg-[#F4F8F7] flex flex-col md:flex-row">
       {/* Sidebar */}
       <Sidebar
         activeSection={activeSection}
@@ -75,7 +89,11 @@ const Dashboard = () => {
       />
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto">
+      <main
+        className={`flex-1 overflow-y-auto pb-20 md:pb-0 ${
+          isCollapsed ? "md:ml-20" : "md:ml-64"
+        } transition-all duration-300`}
+      >
         {/* Header */}
         <DashboardHeader
           title="Dashboard"
@@ -84,50 +102,80 @@ const Dashboard = () => {
         />
 
         {/* Dashboard Content */}
-        <div className="p-8">
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <StatCard
-              label="Total Income (Month)"
-              value={stats.totalIncome}
-              subtext={{ text: "↑ Track your earnings", type: "success" }}
-            />
-            <StatCard
-              label="Total Expenses (Month)"
-              value={stats.totalExpenses}
-              subtext={{ text: "↓ Monitor spending", type: "error" }}
-            />
-            <StatCard
-              label="Net Balance"
-              value={stats.netBalance}
-              subtext={{ text: "Your current wealth", type: "white" }}
-              variant="gradient"
-            />
-            <StatCard
-              label="Bank Charges"
-              value={stats.bankCharges}
-              subtext={{ text: "Fees this month", type: "neutral" }}
-            />
-          </div>
+        <div className="p-4 md:p-8">
+          {/* Render based on active section */}
+          {activeSection === "income" ? (
+            <IncomePage />
+          ) : activeSection === "expenses" ? (
+            <ExpensePage />
+          ) : activeSection === "transfers" ? (
+            <TransfersPage />
+          ) : activeSection === "gifts" ? (
+            <GiftsPage />
+          ) : (
+            <>
+              {/* Stats Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <StatCard
+                  label="Total Income (Month)"
+                  value={stats.totalIncome}
+                  subtext={{ text: "↑ Track your earnings", type: "success" }}
+                />
+                <StatCard
+                  label="Total Expenses (Month)"
+                  value={stats.totalExpenses}
+                  subtext={{ text: "↓ Monitor spending", type: "error" }}
+                />
+                <StatCard
+                  label="Net Balance"
+                  value={stats.netBalance}
+                  subtext={{ text: "Your current wealth", type: "white" }}
+                  variant="gradient"
+                />
+                <StatCard
+                  label="Bank Charges"
+                  value={stats.bankCharges}
+                  subtext={{ text: "Fees this month", type: "neutral" }}
+                />
+              </div>
 
-          {/* Main Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Recent Transactions */}
-            <div className="lg:col-span-2">
-              <TransactionList transactions={recentTransactions} />
-            </div>
+              {/* Main Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Recent Transactions */}
+                <div className="lg:col-span-2">
+                  <TransactionList transactions={recentTransactions} />
+                </div>
 
-            {/* Quick Stats & Actions */}
-            <div className="space-y-6">
-              <TopSpending
-                category={stats.biggestCategory}
-                amount={stats.biggestCategoryAmount}
-              />
-              <QuickActions />
-            </div>
-          </div>
+                {/* Quick Stats & Actions */}
+                <div className="space-y-6">
+                  <TopSpending
+                    category={stats.biggestCategory}
+                    amount={stats.biggestCategoryAmount}
+                  />
+                  <QuickActions
+                    onAddIncome={() => handleNewTransaction("income")}
+                    onAddExpense={() => handleNewTransaction("expense")}
+                    onAddTransfer={() => handleNewTransaction("transfer")}
+                  />
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </main>
+
+      {/* New Transaction Modal */}
+      <Modal
+        isOpen={showTransactionModal}
+        onClose={() => setShowTransactionModal(false)}
+        title="New Transaction"
+      >
+        <NewTransactionForm
+          onClose={() => setShowTransactionModal(false)}
+          onSubmit={handleTransactionSubmit}
+          initialType={transactionType}
+        />
+      </Modal>
     </div>
   );
 };
