@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Button, Input, ConfirmModal } from "../components/ui";
+import { Button, Input, ConfirmModal, CurrencyInput } from "../components/ui";
 import { formatCurrency } from "../utils/format";
 import { FiPlus, FiEdit2, FiTrash2, FiSend } from "react-icons/fi";
 
@@ -218,15 +218,13 @@ const TransfersPage = () => {
               <label className="block text-sm font-medium text-[#222E2A] mb-1">
                 Amount (₦) *
               </label>
-              <Input
-                type="number"
+              <CurrencyInput
                 name="amount"
                 placeholder="0.00"
                 value={formData.amount}
                 onChange={handleChange}
                 required
                 min="0"
-                step="0.01"
               />
             </div>
 

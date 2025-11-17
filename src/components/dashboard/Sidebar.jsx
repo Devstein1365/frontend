@@ -56,14 +56,14 @@ const Sidebar = ({
         <div className="p-6 border-b border-[#0E7F61] flex items-center justify-between shrink-0">
           {!isCollapsed && (
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#1E9F7C] rounded-full flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center">
                 <Logo />
               </div>
               <h1 className="text-xl font-bold">weaPath</h1>
             </div>
           )}
           {isCollapsed && (
-            <div className="w-10 h-10 bg-[#1E9F7C] rounded-full flex items-center justify-center mx-auto">
+            <div className="w-10 h-10 rounded-full flex items-center justify-center mx-auto">
               <Logo />
             </div>
           )}

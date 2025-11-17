@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Input, Select } from "../ui";
+import { Button, Input, Select, CurrencyInput } from "../ui";
 import {
   FiDollarSign,
   FiCreditCard,
@@ -130,15 +130,13 @@ const NewTransactionForm = ({ onClose, onSubmit, initialType = "income" }) => {
         <label className="block text-sm font-medium text-[#222E2A] mb-1">
           Amount (₦)
         </label>
-        <Input
-          type="number"
+        <CurrencyInput
           name="amount"
           placeholder="0.00"
           value={formData.amount}
           onChange={handleChange}
           required
           min="0"
-          step="0.01"
         />
       </div>
 
