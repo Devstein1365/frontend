@@ -153,62 +153,77 @@ const IncomePage = () => {
 
       {/* Income Form */}
       {showForm && (
-        <div className="bg-white rounded-lg border border-[#D9E8E4] p-6">
-          <h3 className="text-lg font-semibold text-[#163C30] mb-4">
+        <div className="bg-white rounded-lg border border-[#D9E8E4] p-6 max-w-4xl mx-auto">
+          <h3 className="text-lg font-semibold text-[#163C30] mb-6">
             {editingId ? "Edit Income" : "Add New Income"}
           </h3>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Amount */}
-            <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
-                Amount (₦) *
-              </label>
-              <CurrencyInput
-                name="amount"
-                placeholder="0.00"
-                value={formData.amount}
-                onChange={handleChange}
-                required
-                min="0"
-              />
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* Amount */}
+              <div>
+                <label className="block text-sm font-medium text-[#222E2A] mb-1">
+                  Amount (₦) *
+                </label>
+                <CurrencyInput
+                  name="amount"
+                  placeholder="0.00"
+                  value={formData.amount}
+                  onChange={handleChange}
+                  required
+                  min="0"
+                />
+              </div>
+
+              {/* Source */}
+              <div>
+                <label className="block text-sm font-medium text-[#222E2A] mb-1">
+                  Source *
+                </label>
+                <Input
+                  type="text"
+                  name="source"
+                  placeholder="e.g., Main Job, Freelance"
+                  value={formData.source}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              {/* Category */}
+              <div>
+                <label className="block text-sm font-medium text-[#222E2A] mb-1">
+                  Category *
+                </label>
+                <Select
+                  name="category"
+                  value={formData.category}
+                  onChange={handleChange}
+                  options={incomeCategories}
+                  placeholder="Select category"
+                  required
+                />
+              </div>
+
+              {/* Date */}
+              <div>
+                <label className="block text-sm font-medium text-[#222E2A] mb-1">
+                  Date *
+                </label>
+                <DatePicker
+                  name="date"
+                  value={formData.date}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
             </div>
 
-            {/* Source */}
+            {/* Payment Method - Full Width */}
             <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
-                Source *
-              </label>
-              <Input
-                type="text"
-                name="source"
-                placeholder="e.g., Main Job, Freelance"
-                value={formData.source}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            {/* Category */}
-            <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
-                Category *
-              </label>
-              <Select
-                name="category"
-                value={formData.category}
-                onChange={handleChange}
-                options={incomeCategories}
-                placeholder="Select category"
-                required
-              />
-            </div>
-
-            {/* Payment Method */}
-            <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
+              <label className="block text-sm font-medium text-[#222E2A] mb-2">
                 Payment Method *
               </label>
-              <div className="flex gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 {["cash", "transfer"].map((method) => (
                   <button
                     key={method}
@@ -216,7 +231,7 @@ const IncomePage = () => {
                     onClick={() =>
                       setFormData({ ...formData, paymentMethod: method })
                     }
-                    className={`flex-1 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                    className={`px-4 py-2.5 rounded-md text-sm font-medium transition-colors ${
                       formData.paymentMethod === method
                         ? "bg-[#1E9F7C] text-white"
                         : "bg-[#F2FBF9] text-[#163C30] hover:bg-[#D9E8E4]"
@@ -228,21 +243,7 @@ const IncomePage = () => {
               </div>
             </div>
 
-            {/* Date */}
-            <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
-                Date *
-              </label>
-              <Input
-                type="date"
-                name="date"
-                value={formData.date}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            {/* Notes */}
+            {/* Notes - Full Width */}
             <div>
               <label className="block text-sm font-medium text-[#222E2A] mb-1">
                 Notes (Optional)
@@ -263,11 +264,11 @@ const IncomePage = () => {
                 type="button"
                 variant="ghost"
                 onClick={resetForm}
-                className="flex-1"
+                className="flex-1 md:flex-none md:px-8"
               >
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1">
+              <Button type="submit" className="flex-1 md:flex-none md:px-8">
                 {editingId ? "Update Income" : "Add Income"}
               </Button>
             </div>

@@ -189,23 +189,23 @@ const GiftsPage = () => {
 
       {/* Gift Form */}
       {showForm && (
-        <div className="bg-white rounded-lg border border-[#D9E8E4] p-6">
-          <h3 className="text-lg font-semibold text-[#163C30] mb-4">
+        <div className="bg-white rounded-lg border border-[#D9E8E4] p-6 max-w-4xl mx-auto">
+          <h3 className="text-lg font-semibold text-[#163C30] mb-6">
             {editingId ? "Edit Gift" : "Add New Gift"}
           </h3>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Gift Direction */}
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Gift Direction - Full Width */}
             <div>
               <label className="block text-sm font-medium text-[#222E2A] mb-2">
                 Gift Direction *
               </label>
-              <div className="flex gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 {["received", "given"].map((direction) => (
                   <button
                     key={direction}
                     type="button"
                     onClick={() => setGiftDirection(direction)}
-                    className={`flex-1 px-4 py-3 rounded-md text-sm font-medium transition-colors ${
+                    className={`px-4 py-3 rounded-md text-sm font-medium transition-colors ${
                       giftDirection === direction
                         ? "bg-[#1E9F7C] text-white"
                         : "bg-[#F2FBF9] text-[#163C30] hover:bg-[#D9E8E4]"
@@ -217,66 +217,81 @@ const GiftsPage = () => {
               </div>
             </div>
 
-            {/* Amount */}
-            <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
-                Amount (₦) *
-              </label>
-              <CurrencyInput
-                name="amount"
-                placeholder="0.00"
-                value={formData.amount}
-                onChange={handleChange}
-                required
-                min="0"
-              />
-            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* Amount */}
+              <div>
+                <label className="block text-sm font-medium text-[#222E2A] mb-1">
+                  Amount (₦) *
+                </label>
+                <CurrencyInput
+                  name="amount"
+                  placeholder="0.00"
+                  value={formData.amount}
+                  onChange={handleChange}
+                  required
+                  min="0"
+                />
+              </div>
 
-            {/* Person */}
-            <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
-                {giftDirection === "received" ? "From" : "To"} *
-              </label>
-              <Input
-                type="text"
-                name="person"
-                placeholder="e.g., Uncle John, Sister Mary"
-                value={formData.person}
-                onChange={handleChange}
-                required
-              />
-            </div>
+              {/* Person */}
+              <div>
+                <label className="block text-sm font-medium text-[#222E2A] mb-1">
+                  {giftDirection === "received" ? "From" : "To"} *
+                </label>
+                <Input
+                  type="text"
+                  name="person"
+                  placeholder="e.g., Uncle John, Sister Mary"
+                  value={formData.person}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-            {/* Purpose */}
-            <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
-                Purpose *
-              </label>
-              <Input
-                type="text"
-                name="purpose"
-                placeholder="e.g., Birthday, Wedding, Christmas"
-                value={formData.purpose}
-                onChange={handleChange}
-                required
-              />
-            </div>
+              {/* Purpose */}
+              <div>
+                <label className="block text-sm font-medium text-[#222E2A] mb-1">
+                  Purpose *
+                </label>
+                <Input
+                  type="text"
+                  name="purpose"
+                  placeholder="e.g., Birthday, Wedding, Christmas"
+                  value={formData.purpose}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-            {/* Type */}
-            <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
-                Type *
-              </label>
-              <Select
-                name="type"
-                value={formData.type}
-                onChange={handleChange}
-                options={[
-                  { value: "cash", label: "Cash" },
-                  { value: "transfer", label: "Transfer" },
-                ]}
-                required
-              />
+              {/* Type */}
+              <div>
+                <label className="block text-sm font-medium text-[#222E2A] mb-1">
+                  Type *
+                </label>
+                <Select
+                  name="type"
+                  value={formData.type}
+                  onChange={handleChange}
+                  options={[
+                    { value: "cash", label: "Cash" },
+                    { value: "transfer", label: "Transfer" },
+                  ]}
+                  required
+                />
+              </div>
+
+              {/* Date */}
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-[#222E2A] mb-1">
+                  Date *
+                </label>
+                <DatePicker
+                  name="date"
+                  value={formData.date}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
             </div>
 
             {/* Date */}
@@ -293,7 +308,7 @@ const GiftsPage = () => {
               />
             </div>
 
-            {/* Notes */}
+            {/* Notes - Full Width */}
             <div>
               <label className="block text-sm font-medium text-[#222E2A] mb-1">
                 Notes (Optional)
@@ -314,11 +329,11 @@ const GiftsPage = () => {
                 type="button"
                 variant="ghost"
                 onClick={resetForm}
-                className="flex-1"
+                className="flex-1 md:flex-none md:px-8"
               >
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1">
+              <Button type="submit" className="flex-1 md:flex-none md:px-8">
                 {editingId ? "Update Gift" : "Add Gift"}
               </Button>
             </div>

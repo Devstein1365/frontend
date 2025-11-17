@@ -191,23 +191,23 @@ const TransfersPage = () => {
 
       {/* Transfer Form */}
       {showForm && (
-        <div className="bg-white rounded-lg border border-[#D9E8E4] p-6">
-          <h3 className="text-lg font-semibold text-[#163C30] mb-4">
+        <div className="bg-white rounded-lg border border-[#D9E8E4] p-6 max-w-4xl mx-auto">
+          <h3 className="text-lg font-semibold text-[#163C30] mb-6">
             {editingId ? "Edit Transfer" : "Add New Transfer"}
           </h3>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Transfer Direction */}
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Transfer Direction - Full Width */}
             <div>
               <label className="block text-sm font-medium text-[#222E2A] mb-2">
                 Transfer Direction *
               </label>
-              <div className="flex gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 {["sent", "received"].map((direction) => (
                   <button
                     key={direction}
                     type="button"
                     onClick={() => setTransferDirection(direction)}
-                    className={`flex-1 px-4 py-3 rounded-md text-sm font-medium transition-colors ${
+                    className={`px-4 py-3 rounded-md text-sm font-medium transition-colors ${
                       transferDirection === direction
                         ? "bg-[#1E9F7C] text-white"
                         : "bg-[#F2FBF9] text-[#163C30] hover:bg-[#D9E8E4]"
@@ -219,64 +219,81 @@ const TransfersPage = () => {
               </div>
             </div>
 
-            {/* Amount */}
-            <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
-                Amount (₦) *
-              </label>
-              <CurrencyInput
-                name="amount"
-                placeholder="0.00"
-                value={formData.amount}
-                onChange={handleChange}
-                required
-                min="0"
-              />
-            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* Amount */}
+              <div>
+                <label className="block text-sm font-medium text-[#222E2A] mb-1">
+                  Amount (₦) *
+                </label>
+                <CurrencyInput
+                  name="amount"
+                  placeholder="0.00"
+                  value={formData.amount}
+                  onChange={handleChange}
+                  required
+                  min="0"
+                />
+              </div>
 
-            {/* Name */}
-            <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
-                {transferDirection === "sent" ? "Receiver Name" : "Sender Name"}{" "}
-                *
-              </label>
-              <Input
-                type="text"
-                name="name"
-                placeholder="e.g., John Doe"
-                value={formData.name}
-                onChange={handleChange}
-                required
-              />
-            </div>
+              {/* Name */}
+              <div>
+                <label className="block text-sm font-medium text-[#222E2A] mb-1">
+                  {transferDirection === "sent"
+                    ? "Receiver Name"
+                    : "Sender Name"}{" "}
+                  *
+                </label>
+                <Input
+                  type="text"
+                  name="name"
+                  placeholder="e.g., John Doe"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-            {/* Bank */}
-            <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
-                Bank *
-              </label>
-              <Input
-                type="text"
-                name="bank"
-                placeholder="e.g., GTBank, Access Bank"
-                value={formData.bank}
-                onChange={handleChange}
-                required
-              />
-            </div>
+              {/* Bank */}
+              <div>
+                <label className="block text-sm font-medium text-[#222E2A] mb-1">
+                  Bank *
+                </label>
+                <Input
+                  type="text"
+                  name="bank"
+                  placeholder="e.g., GTBank, Access Bank"
+                  value={formData.bank}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-            {/* Purpose */}
-            <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
-                Purpose
-              </label>
-              <Input
-                type="text"
-                name="purpose"
-                placeholder="e.g., Payment, Loan, Gift"
-                value={formData.purpose}
-                onChange={handleChange}
-              />
+              {/* Purpose */}
+              <div>
+                <label className="block text-sm font-medium text-[#222E2A] mb-1">
+                  Purpose
+                </label>
+                <Input
+                  type="text"
+                  name="purpose"
+                  placeholder="e.g., Payment, Loan, Gift"
+                  value={formData.purpose}
+                  onChange={handleChange}
+                />
+              </div>
+
+              {/* Date */}
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-[#222E2A] mb-1">
+                  Date *
+                </label>
+                <DatePicker
+                  name="date"
+                  value={formData.date}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
             </div>
 
             {/* Date */}
@@ -292,7 +309,7 @@ const TransfersPage = () => {
               />
             </div>
 
-            {/* Notes */}
+            {/* Notes - Full Width */}
             <div>
               <label className="block text-sm font-medium text-[#222E2A] mb-1">
                 Notes (Optional)
@@ -313,11 +330,11 @@ const TransfersPage = () => {
                 type="button"
                 variant="ghost"
                 onClick={resetForm}
-                className="flex-1"
+                className="flex-1 md:flex-none md:px-8"
               >
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1">
+              <Button type="submit" className="flex-1 md:flex-none md:px-8">
                 {editingId ? "Update Transfer" : "Add Transfer"}
               </Button>
             </div>
