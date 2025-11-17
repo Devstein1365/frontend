@@ -1,5 +1,11 @@
 import React, { useState, useRef } from "react";
-import { Button, Input, ConfirmModal, CurrencyInput } from "../components/ui";
+import {
+  Button,
+  Input,
+  ConfirmModal,
+  CurrencyInput,
+  DatePicker,
+} from "../components/ui";
 import { formatCurrency } from "../utils/format";
 import { FiPlus, FiEdit2, FiTrash2, FiSend } from "react-icons/fi";
 
@@ -278,8 +284,7 @@ const TransfersPage = () => {
               <label className="block text-sm font-medium text-[#222E2A] mb-1">
                 Date *
               </label>
-              <Input
-                type="date"
+              <DatePicker
                 name="date"
                 value={formData.date}
                 onChange={handleChange}

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Input, Select, CurrencyInput } from "../ui";
+import { Button, Input, Select, CurrencyInput, DatePicker } from "../ui";
 import {
   FiDollarSign,
   FiCreditCard,
@@ -237,8 +237,7 @@ const NewTransactionForm = ({ onClose, onSubmit, initialType = "income" }) => {
         <label className="block text-sm font-medium text-[#222E2A] mb-1">
           Date
         </label>
-        <Input
-          type="date"
+        <DatePicker
           name="date"
           value={formData.date}
           onChange={handleChange}
