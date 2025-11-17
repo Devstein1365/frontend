@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import {
   Button,
   Input,
@@ -8,10 +8,16 @@ import {
   DatePicker,
 } from "../components/ui";
 import { formatCurrency } from "../utils/format";
-import { FiPlus, FiEdit2, FiTrash2, FiCreditCard, FiGrid, FiList } from "react-icons/fi";
+import {
+  FiPlus,
+  FiEdit2,
+  FiTrash2,
+  FiCreditCard,
+  FiGrid,
+  FiList,
+} from "react-icons/fi";
 
-const ExpensePage = () => {
-  const idCounter = useRef(4);
+const ExpensePage = ({ expenseList, setExpenseList, generateId }) => {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -25,37 +31,6 @@ const ExpensePage = () => {
     date: new Date().toISOString().split("T")[0],
     notes: "",
   });
-
-  // Sample expense data - will come from backend
-  const [expenseList, setExpenseList] = useState([
-    {
-      id: 1,
-      amount: 5500,
-      type: "Food",
-      category: "Food",
-      paymentMethod: "pos",
-      date: "2025-11-14",
-      notes: "Lunch at restaurant",
-    },
-    {
-      id: 2,
-      amount: 2000,
-      type: "Transport",
-      category: "Transport",
-      paymentMethod: "cash",
-      date: "2025-11-14",
-      notes: "Uber to office",
-    },
-    {
-      id: 3,
-      amount: 3500,
-      type: "Data",
-      category: "Data",
-      paymentMethod: "transfer",
-      date: "2025-11-13",
-      notes: "Monthly data subscription",
-    },
-  ]);
 
   const expenseCategories = [
     "Food",
@@ -95,7 +70,7 @@ const ExpensePage = () => {
       // Add new expense
       const newExpense = {
         ...formData,
-        id: idCounter.current++,
+        id: generateId(),
         amount: parseFloat(formData.amount),
       };
       setExpenseList([newExpense, ...expenseList]);
@@ -167,7 +142,10 @@ const ExpensePage = () => {
 
       {/* Add Expense Button */}
       {!showForm && (
-        <Button onClick={() => setShowForm(true)} className="w-full md:w-auto md:px-6">
+        <Button
+          onClick={() => setShowForm(true)}
+          className="w-full md:w-auto md:px-6"
+        >
           <FiPlus className="mr-2" size={18} /> Add New Expense
         </Button>
       )}
@@ -363,7 +341,9 @@ const ExpensePage = () => {
                     </p>
                     <div className="flex items-center gap-4 text-sm text-[#6A6A6A]">
                       <span>{new Date(expense.date).toLocaleDateString()}</span>
-                      <span className="capitalize">{expense.paymentMethod}</span>
+                      <span className="capitalize">
+                        {expense.paymentMethod}
+                      </span>
                     </div>
                     {expense.notes && (
                       <p className="text-sm text-[#6A6A6A] mt-2">

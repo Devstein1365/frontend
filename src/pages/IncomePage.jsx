@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import {
   Button,
   Input,
@@ -8,10 +8,16 @@ import {
   DatePicker,
 } from "../components/ui";
 import { formatCurrency } from "../utils/format";
-import { FiPlus, FiEdit2, FiTrash2, FiDollarSign, FiGrid, FiList } from "react-icons/fi";
+import {
+  FiPlus,
+  FiEdit2,
+  FiTrash2,
+  FiDollarSign,
+  FiGrid,
+  FiList,
+} from "react-icons/fi";
 
-const IncomePage = () => {
-  const idCounter = useRef(4);
+const IncomePage = ({ incomeList, setIncomeList, generateId }) => {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -25,37 +31,6 @@ const IncomePage = () => {
     date: new Date().toISOString().split("T")[0],
     notes: "",
   });
-
-  // Sample income data - will come from backend
-  const [incomeList, setIncomeList] = useState([
-    {
-      id: 1,
-      amount: 150000,
-      source: "Main Job",
-      category: "Salary",
-      paymentMethod: "transfer",
-      date: "2025-11-15",
-      notes: "Monthly salary",
-    },
-    {
-      id: 2,
-      amount: 50000,
-      source: "Freelance Project",
-      category: "Client Work",
-      paymentMethod: "transfer",
-      date: "2025-11-10",
-      notes: "Website development",
-    },
-    {
-      id: 3,
-      amount: 25000,
-      source: "Side Business",
-      category: "Business",
-      paymentMethod: "cash",
-      date: "2025-11-08",
-      notes: "",
-    },
-  ]);
 
   const incomeCategories = [
     "Salary",
@@ -84,7 +59,7 @@ const IncomePage = () => {
       // Add new income
       const newIncome = {
         ...formData,
-        id: idCounter.current++,
+        id: generateId(),
         amount: parseFloat(formData.amount),
       };
       setIncomeList([newIncome, ...incomeList]);
@@ -147,7 +122,10 @@ const IncomePage = () => {
 
       {/* Add Income Button */}
       {!showForm && (
-        <Button onClick={() => setShowForm(true)} className="w-full md:w-auto md:px-6">
+        <Button
+          onClick={() => setShowForm(true)}
+          className="w-full md:w-auto md:px-6"
+        >
           <FiPlus className="mr-2" size={18} /> Add New Income
         </Button>
       )}
@@ -280,7 +258,9 @@ const IncomePage = () => {
       {/* Income List */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-[#163C30]">Income History</h3>
+          <h3 className="text-lg font-semibold text-[#163C30]">
+            Income History
+          </h3>
           <div className="flex gap-2">
             <button
               onClick={() => setViewMode("list")}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
   Sidebar,
   StatCard,
@@ -21,53 +21,221 @@ const Dashboard = () => {
   const [showTransactionModal, setShowTransactionModal] = useState(false);
   const [transactionType, setTransactionType] = useState("income");
 
-  // Sample data — will come from backend API
-  const stats = {
-    totalIncome: 350000,
-    totalExpenses: 112500,
-    netBalance: 237500,
-    bankCharges: 1500,
-    biggestCategory: "Food & Drinks",
-    biggestCategoryAmount: 45000,
+  // Centralized transaction state
+  const idCounter = useRef(10);
+
+  // ID generator function to pass to child components
+  const generateId = () => {
+    return idCounter.current++;
   };
 
-  const recentTransactions = [
+  const [incomeList, setIncomeList] = useState([
     {
       id: 1,
-      type: "income",
-      category: "Salary",
       amount: 150000,
-      date: "2025-11-15T10:00:00Z",
+      source: "Main Job",
+      category: "Salary",
+      paymentMethod: "transfer",
+      date: "2025-11-15",
+      notes: "Monthly salary",
     },
     {
       id: 2,
-      type: "expense",
-      category: "Food",
-      amount: -5500,
-      date: "2025-11-14T14:30:00Z",
+      amount: 50000,
+      source: "Freelance Project",
+      category: "Client Work",
+      paymentMethod: "transfer",
+      date: "2025-11-10",
+      notes: "Website development",
     },
     {
       id: 3,
-      type: "expense",
-      category: "Transport",
-      amount: -2000,
-      date: "2025-11-14T08:00:00Z",
+      amount: 25000,
+      source: "Side Business",
+      category: "Business",
+      paymentMethod: "cash",
+      date: "2025-11-08",
+      notes: "",
     },
+  ]);
+
+  const [expenseList, setExpenseList] = useState([
     {
       id: 4,
-      type: "transfer",
-      category: "Sent to Chukwu",
-      amount: -10000,
-      date: "2025-11-13T16:45:00Z",
+      amount: 5500,
+      type: "Food",
+      category: "Food",
+      paymentMethod: "pos",
+      date: "2025-11-14",
+      notes: "Lunch at restaurant",
     },
     {
       id: 5,
-      type: "gift",
-      category: "Birthday gift received",
-      amount: 20000,
-      date: "2025-11-12T12:00:00Z",
+      amount: 2000,
+      type: "Transport",
+      category: "Transport",
+      paymentMethod: "cash",
+      date: "2025-11-14",
+      notes: "Uber to office",
     },
-  ];
+    {
+      id: 6,
+      amount: 3500,
+      type: "Data",
+      category: "Data",
+      paymentMethod: "transfer",
+      date: "2025-11-13",
+      notes: "MTN data subscription",
+    },
+  ]);
+
+  const [transferList, setTransferList] = useState([
+    {
+      id: 7,
+      amount: 10000,
+      name: "Chukwu",
+      bank: "GTBank",
+      purpose: "Loan repayment",
+      direction: "sent",
+      date: "2025-11-13",
+      notes: "",
+    },
+    {
+      id: 8,
+      amount: 25000,
+      name: "Ada Johnson",
+      bank: "Access Bank",
+      purpose: "Payment for services",
+      direction: "received",
+      date: "2025-11-10",
+      notes: "",
+    },
+  ]);
+
+  const [giftList, setGiftList] = useState([
+    {
+      id: 9,
+      amount: 20000,
+      person: "Uncle Emeka",
+      purpose: "Birthday gift",
+      type: "cash",
+      direction: "received",
+      date: "2025-11-12",
+      notes: "",
+    },
+  ]);
+
+  // Calculate stats from actual data
+  const calculateStats = () => {
+    const currentMonth = new Date().getMonth();
+    const currentYear = new Date().getFullYear();
+
+    const totalIncome = incomeList
+      .filter((item) => {
+        const itemDate = new Date(item.date);
+        return (
+          itemDate.getMonth() === currentMonth &&
+          itemDate.getFullYear() === currentYear
+        );
+      })
+      .reduce((sum, item) => sum + parseFloat(item.amount), 0);
+
+    const totalExpenses = expenseList
+      .filter((item) => {
+        const itemDate = new Date(item.date);
+        return (
+          itemDate.getMonth() === currentMonth &&
+          itemDate.getFullYear() === currentYear
+        );
+      })
+      .reduce((sum, item) => sum + parseFloat(item.amount), 0);
+
+    // Calculate biggest expense category
+    const categoryTotals = {};
+    expenseList
+      .filter((item) => {
+        const itemDate = new Date(item.date);
+        return (
+          itemDate.getMonth() === currentMonth &&
+          itemDate.getFullYear() === currentYear
+        );
+      })
+      .forEach((item) => {
+        if (!categoryTotals[item.category]) {
+          categoryTotals[item.category] = 0;
+        }
+        categoryTotals[item.category] += parseFloat(item.amount);
+      });
+
+    const biggestCategory =
+      Object.keys(categoryTotals).length > 0
+        ? Object.keys(categoryTotals).reduce((a, b) =>
+            categoryTotals[a] > categoryTotals[b] ? a : b
+          )
+        : "None";
+    const biggestCategoryAmount = categoryTotals[biggestCategory] || 0;
+
+    return {
+      totalIncome,
+      totalExpenses,
+      netBalance: totalIncome - totalExpenses,
+      bankCharges: 1500, // TODO: Calculate from actual bank charges
+      biggestCategory,
+      biggestCategoryAmount,
+    };
+  };
+
+  const stats = calculateStats();
+
+  // Get recent transactions (last 5 from all types)
+  const getRecentTransactions = () => {
+    const allTransactions = [
+      ...incomeList.map((item) => ({
+        id: item.id,
+        type: "income",
+        category: item.source,
+        amount: parseFloat(item.amount),
+        date: new Date(item.date).toISOString(),
+      })),
+      ...expenseList.map((item) => ({
+        id: item.id,
+        type: "expense",
+        category: item.type,
+        amount: -parseFloat(item.amount),
+        date: new Date(item.date).toISOString(),
+      })),
+      ...transferList.map((item) => ({
+        id: item.id,
+        type: "transfer",
+        category: `${item.direction === "sent" ? "Sent to" : "Received from"} ${
+          item.name
+        }`,
+        amount:
+          item.direction === "sent"
+            ? -parseFloat(item.amount)
+            : parseFloat(item.amount),
+        date: new Date(item.date).toISOString(),
+      })),
+      ...giftList.map((item) => ({
+        id: item.id,
+        type: "gift",
+        category: `${item.direction === "received" ? "Gift from" : "Gift to"} ${
+          item.person
+        }`,
+        amount:
+          item.direction === "received"
+            ? parseFloat(item.amount)
+            : -parseFloat(item.amount),
+        date: new Date(item.date).toISOString(),
+      })),
+    ];
+
+    return allTransactions
+      .sort((a, b) => new Date(b.date) - new Date(a.date))
+      .slice(0, 5);
+  };
+
+  const recentTransactions = getRecentTransactions();
 
   const handleNewTransaction = (type = null) => {
     // If type is explicitly passed, use it (from Quick Actions)
@@ -96,8 +264,28 @@ const Dashboard = () => {
   };
 
   const handleTransactionSubmit = (data) => {
-    console.log("New transaction:", data);
-    // TODO: Send to backend API
+    const newTransaction = {
+      id: idCounter.current++,
+      ...data,
+      amount: parseFloat(data.amount),
+    };
+
+    switch (data.type) {
+      case "income":
+        setIncomeList([...incomeList, newTransaction]);
+        break;
+      case "expense":
+        setExpenseList([...expenseList, newTransaction]);
+        break;
+      case "transfer":
+        setTransferList([...transferList, newTransaction]);
+        break;
+      case "gift":
+        setGiftList([...giftList, newTransaction]);
+        break;
+      default:
+        break;
+    }
   };
 
   const handleViewAllTransactions = () => {
@@ -133,13 +321,29 @@ const Dashboard = () => {
         <div className="p-4 md:p-8">
           {/* Render based on active section */}
           {activeSection === "income" ? (
-            <IncomePage />
+            <IncomePage
+              incomeList={incomeList}
+              setIncomeList={setIncomeList}
+              generateId={generateId}
+            />
           ) : activeSection === "expenses" ? (
-            <ExpensePage />
+            <ExpensePage
+              expenseList={expenseList}
+              setExpenseList={setExpenseList}
+              generateId={generateId}
+            />
           ) : activeSection === "transfers" ? (
-            <TransfersPage />
+            <TransfersPage
+              transferList={transferList}
+              setTransferList={setTransferList}
+              generateId={generateId}
+            />
           ) : activeSection === "gifts" ? (
-            <GiftsPage />
+            <GiftsPage
+              giftList={giftList}
+              setGiftList={setGiftList}
+              generateId={generateId}
+            />
           ) : activeSection === "settings" ? (
             <SettingsPage />
           ) : (

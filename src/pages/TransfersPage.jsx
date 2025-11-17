@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import {
   Button,
   Input,
@@ -7,10 +7,16 @@ import {
   DatePicker,
 } from "../components/ui";
 import { formatCurrency } from "../utils/format";
-import { FiPlus, FiEdit2, FiTrash2, FiSend } from "react-icons/fi";
+import {
+  FiPlus,
+  FiEdit2,
+  FiTrash2,
+  FiSend,
+  FiGrid,
+  FiList,
+} from "react-icons/fi";
 
-const TransfersPage = () => {
-  const idCounter = useRef(4);
+const TransfersPage = ({ transferList, setTransferList, generateId }) => {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [transferDirection, setTransferDirection] = useState("sent");
@@ -25,40 +31,6 @@ const TransfersPage = () => {
     date: new Date().toISOString().split("T")[0],
     notes: "",
   });
-
-  // Sample transfer data - will come from backend
-  const [transferList, setTransferList] = useState([
-    {
-      id: 1,
-      amount: 10000,
-      name: "Chukwu",
-      bank: "GTBank",
-      purpose: "Loan repayment",
-      direction: "sent",
-      date: "2025-11-13",
-      notes: "",
-    },
-    {
-      id: 2,
-      amount: 25000,
-      name: "Ada Johnson",
-      bank: "Access Bank",
-      purpose: "Payment for services",
-      direction: "received",
-      date: "2025-11-10",
-      notes: "Website design payment",
-    },
-    {
-      id: 3,
-      amount: 5000,
-      name: "David",
-      bank: "First Bank",
-      purpose: "Contribution",
-      direction: "sent",
-      date: "2025-11-08",
-      notes: "Group contribution",
-    },
-  ]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -86,7 +58,7 @@ const TransfersPage = () => {
       // Add new transfer
       const newTransfer = {
         ...formData,
-        id: idCounter.current++,
+        id: generateId(),
         amount: parseFloat(formData.amount),
         direction: transferDirection,
       };
@@ -185,7 +157,10 @@ const TransfersPage = () => {
 
       {/* Add Transfer Button */}
       {!showForm && (
-        <Button onClick={() => setShowForm(true)} className="w-full md:w-auto md:px-6">
+        <Button
+          onClick={() => setShowForm(true)}
+          className="w-full md:w-auto md:px-6"
+        >
           <FiPlus className="mr-2" size={18} /> Add New Transfer
         </Button>
       )}
@@ -296,7 +271,6 @@ const TransfersPage = () => {
                 />
               </div>
             </div>
-
 
             {/* Notes - Full Width */}
             <div>
@@ -411,7 +385,9 @@ const TransfersPage = () => {
                     <div className="flex items-center gap-4 text-sm text-[#6A6A6A]">
                       <span>{transfer.bank}</span>
                       <span>•</span>
-                      <span>{new Date(transfer.date).toLocaleDateString()}</span>
+                      <span>
+                        {new Date(transfer.date).toLocaleDateString()}
+                      </span>
                     </div>
                     {transfer.purpose && (
                       <p className="text-sm text-[#6A6A6A] mt-1">

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import {
   Button,
   Input,
@@ -8,10 +8,16 @@ import {
   DatePicker,
 } from "../components/ui";
 import { formatCurrency } from "../utils/format";
-import { FiPlus, FiEdit2, FiTrash2, FiGift, FiGrid, FiList } from "react-icons/fi";
+import {
+  FiPlus,
+  FiEdit2,
+  FiTrash2,
+  FiGift,
+  FiGrid,
+  FiList,
+} from "react-icons/fi";
 
-const GiftsPage = () => {
-  const idCounter = useRef(4);
+const GiftsPage = ({ giftList, setGiftList, generateId }) => {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [giftDirection, setGiftDirection] = useState("received");
@@ -26,40 +32,6 @@ const GiftsPage = () => {
     date: new Date().toISOString().split("T")[0],
     notes: "",
   });
-
-  // Sample gift data - will come from backend
-  const [giftList, setGiftList] = useState([
-    {
-      id: 1,
-      amount: 20000,
-      person: "Uncle Sam",
-      purpose: "Birthday celebration",
-      type: "cash",
-      direction: "received",
-      date: "2025-11-12",
-      notes: "",
-    },
-    {
-      id: 2,
-      amount: 15000,
-      person: "Sister Ada",
-      purpose: "Wedding gift",
-      type: "transfer",
-      direction: "given",
-      date: "2025-11-05",
-      notes: "For her traditional wedding",
-    },
-    {
-      id: 3,
-      amount: 5000,
-      person: "Friend John",
-      purpose: "Housewarming",
-      type: "cash",
-      direction: "given",
-      date: "2025-10-28",
-      notes: "",
-    },
-  ]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -87,7 +59,7 @@ const GiftsPage = () => {
       // Add new gift
       const newGift = {
         ...formData,
-        id: idCounter.current++,
+        id: generateId(),
         amount: parseFloat(formData.amount),
         direction: giftDirection,
       };
@@ -183,7 +155,10 @@ const GiftsPage = () => {
 
       {/* Add Gift Button */}
       {!showForm && (
-        <Button onClick={() => setShowForm(true)} className="w-full md:w-auto md:px-6">
+        <Button
+          onClick={() => setShowForm(true)}
+          className="w-full md:w-auto md:px-6"
+        >
           <FiPlus className="mr-2" size={18} /> Add New Gift
         </Button>
       )}
@@ -294,7 +269,6 @@ const GiftsPage = () => {
                 />
               </div>
             </div>
-
 
             {/* Notes - Full Width */}
             <div>
@@ -416,7 +390,9 @@ const GiftsPage = () => {
                       <span>{new Date(gift.date).toLocaleDateString()}</span>
                     </div>
                     {gift.notes && (
-                      <p className="text-sm text-[#6A6A6A] mt-1">{gift.notes}</p>
+                      <p className="text-sm text-[#6A6A6A] mt-1">
+                        {gift.notes}
+                      </p>
                     )}
                   </div>
                   <div className="flex gap-2">
