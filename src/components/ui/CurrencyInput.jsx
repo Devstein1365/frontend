@@ -45,8 +45,17 @@ const CurrencyInput = ({
       sanitized = parts[0] + "." + parts[1].slice(0, 2);
     }
 
-    // Update local display
-    setInputValue(sanitized);
+    // Format for display while typing (add commas to integer part)
+    let formatted = sanitized;
+    if (sanitized) {
+      const [intPart, decPart] = sanitized.split(".");
+      const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      formatted =
+        decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+    }
+
+    // Update local display with formatted value
+    setInputValue(formatted);
 
     // Send unformatted value to parent
     const syntheticEvent = {
@@ -60,8 +69,16 @@ const CurrencyInput = ({
 
   const handleFocus = (e) => {
     setIsFocused(true);
-    // Set input value to raw value for editing
-    setInputValue(value ? value.toString() : "");
+    // Set input value with formatting for editing
+    if (value) {
+      const [intPart, decPart] = value.toString().split(".");
+      const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      const formatted =
+        decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+      setInputValue(formatted);
+    } else {
+      setInputValue("");
+    }
     // Select all on focus for easy editing
     setTimeout(() => e.target.select(), 0);
   };

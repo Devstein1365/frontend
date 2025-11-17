@@ -69,8 +69,29 @@ const Dashboard = () => {
     },
   ];
 
-  const handleNewTransaction = (type = "income") => {
-    setTransactionType(type);
+  const handleNewTransaction = (type = null) => {
+    // If type is explicitly passed, use it (from Quick Actions)
+    // Otherwise, determine from active section
+    let transactionType = type;
+    if (!transactionType) {
+      switch (activeSection) {
+        case "income":
+          transactionType = "income";
+          break;
+        case "expenses":
+          transactionType = "expense";
+          break;
+        case "transfers":
+          transactionType = "transfer";
+          break;
+        case "gifts":
+          transactionType = "gift";
+          break;
+        default:
+          transactionType = "income"; // Default to income for overview
+      }
+    }
+    setTransactionType(transactionType);
     setShowTransactionModal(true);
   };
 
@@ -105,7 +126,7 @@ const Dashboard = () => {
         <DashboardHeader
           title="Dashboard"
           subtitle="Welcome back! Here's your financial overview."
-          onNewTransaction={handleNewTransaction}
+          onNewTransaction={() => handleNewTransaction()}
         />
 
         {/* Dashboard Content */}

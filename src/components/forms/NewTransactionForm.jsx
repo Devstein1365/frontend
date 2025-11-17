@@ -38,6 +38,7 @@ const TransactionTypeSelector = ({ activeType, setActiveType }) => {
         return (
           <button
             key={type.id}
+            type="button"
             onClick={() => setActiveType(type.id)}
             className={`flex flex-col items-center gap-2 p-3 rounded-lg border-2 transition-all ${
               activeType === type.id
