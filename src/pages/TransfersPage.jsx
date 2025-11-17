@@ -16,6 +16,7 @@ const TransfersPage = () => {
   const [transferDirection, setTransferDirection] = useState("sent");
   const [showConfirm, setShowConfirm] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
+  const [viewMode, setViewMode] = useState("list"); // 'list' or 'grid'
   const [formData, setFormData] = useState({
     amount: "",
     name: "",
@@ -184,8 +185,8 @@ const TransfersPage = () => {
 
       {/* Add Transfer Button */}
       {!showForm && (
-        <Button onClick={() => setShowForm(true)} className="w-full">
-          <FiPlus className="mr-2" /> Add New Transfer
+        <Button onClick={() => setShowForm(true)} className="w-full md:w-auto md:px-6">
+          <FiPlus className="mr-2" size={18} /> Add New Transfer
         </Button>
       )}
 
@@ -296,18 +297,6 @@ const TransfersPage = () => {
               </div>
             </div>
 
-            {/* Date */}
-            <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
-                Date *
-              </label>
-              <DatePicker
-                name="date"
-                value={formData.date}
-                onChange={handleChange}
-                required
-              />
-            </div>
 
             {/* Notes - Full Width */}
             <div>
@@ -344,9 +333,35 @@ const TransfersPage = () => {
 
       {/* Transfer List */}
       <div className="space-y-3">
-        <h3 className="text-lg font-semibold text-[#163C30]">
-          Transfer History
-        </h3>
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-[#163C30]">
+            Transfer History
+          </h3>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setViewMode("list")}
+              className={`p-2 rounded-md transition-colors ${
+                viewMode === "list"
+                  ? "bg-[#1E9F7C] text-white"
+                  : "bg-[#F2FBF9] text-[#163C30] hover:bg-[#D9E8E4]"
+              }`}
+              title="List view"
+            >
+              <FiList size={18} />
+            </button>
+            <button
+              onClick={() => setViewMode("grid")}
+              className={`p-2 rounded-md transition-colors ${
+                viewMode === "grid"
+                  ? "bg-[#1E9F7C] text-white"
+                  : "bg-[#F2FBF9] text-[#163C30] hover:bg-[#D9E8E4]"
+              }`}
+              title="Grid view"
+            >
+              <FiGrid size={18} />
+            </button>
+          </div>
+        </div>
         {transferList.length === 0 ? (
           <div className="bg-white rounded-lg border border-[#D9E8E4] p-8 text-center">
             <FiSend className="mx-auto text-[#6A6A6A] mb-3" size={48} />
@@ -355,73 +370,81 @@ const TransfersPage = () => {
             </p>
           </div>
         ) : (
-          transferList.map((transfer) => (
-            <div
-              key={transfer.id}
-              className="bg-white rounded-lg border border-[#D9E8E4] p-4 hover:shadow-md transition-shadow"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h4 className="font-semibold text-[#163C30]">
-                      {transfer.name}
-                    </h4>
-                    <span
-                      className={`text-xs px-2 py-1 rounded ${
+          <div
+            className={`${
+              viewMode === "grid"
+                ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+                : "space-y-3"
+            }`}
+          >
+            {transferList.map((transfer) => (
+              <div
+                key={transfer.id}
+                className="bg-white rounded-lg border border-[#D9E8E4] p-4 hover:shadow-md transition-shadow"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h4 className="font-semibold text-[#163C30]">
+                        {transfer.name}
+                      </h4>
+                      <span
+                        className={`text-xs px-2 py-1 rounded ${
+                          transfer.direction === "sent"
+                            ? "bg-[#FFEAEA] text-[#F31260]"
+                            : "bg-[#E7F9EE] text-[#17C964]"
+                        }`}
+                      >
+                        {transfer.direction === "sent" ? "Sent" : "Received"}
+                      </span>
+                    </div>
+                    <p
+                      className={`text-2xl font-bold mb-2 ${
                         transfer.direction === "sent"
-                          ? "bg-[#FFEAEA] text-[#F31260]"
-                          : "bg-[#E7F9EE] text-[#17C964]"
+                          ? "text-[#F31260]"
+                          : "text-[#17C964]"
                       }`}
                     >
-                      {transfer.direction === "sent" ? "Sent" : "Received"}
-                    </span>
-                  </div>
-                  <p
-                    className={`text-2xl font-bold mb-2 ${
-                      transfer.direction === "sent"
-                        ? "text-[#F31260]"
-                        : "text-[#17C964]"
-                    }`}
-                  >
-                    {transfer.direction === "sent" ? "-" : "+"}
-                    {formatCurrency(transfer.amount)}
-                  </p>
-                  <div className="flex items-center gap-4 text-sm text-[#6A6A6A]">
-                    <span>{transfer.bank}</span>
-                    <span>•</span>
-                    <span>{new Date(transfer.date).toLocaleDateString()}</span>
-                  </div>
-                  {transfer.purpose && (
-                    <p className="text-sm text-[#6A6A6A] mt-1">
-                      <span className="font-medium">Purpose:</span>{" "}
-                      {transfer.purpose}
+                      {transfer.direction === "sent" ? "-" : "+"}
+                      {formatCurrency(transfer.amount)}
                     </p>
-                  )}
-                  {transfer.notes && (
-                    <p className="text-sm text-[#6A6A6A] mt-1">
-                      {transfer.notes}
-                    </p>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => handleEdit(transfer)}
-                    className="p-2 text-[#1E9F7C] hover:bg-[#F2FBF9] rounded-md transition-colors"
-                    title="Edit"
-                  >
-                    <FiEdit2 size={18} />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(transfer.id)}
-                    className="p-2 text-[#F31260] hover:bg-[#FFEAEA] rounded-md transition-colors"
-                    title="Delete"
-                  >
-                    <FiTrash2 size={18} />
-                  </button>
+                    <div className="flex items-center gap-4 text-sm text-[#6A6A6A]">
+                      <span>{transfer.bank}</span>
+                      <span>•</span>
+                      <span>{new Date(transfer.date).toLocaleDateString()}</span>
+                    </div>
+                    {transfer.purpose && (
+                      <p className="text-sm text-[#6A6A6A] mt-1">
+                        <span className="font-medium">Purpose:</span>{" "}
+                        {transfer.purpose}
+                      </p>
+                    )}
+                    {transfer.notes && (
+                      <p className="text-sm text-[#6A6A6A] mt-1">
+                        {transfer.notes}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleEdit(transfer)}
+                      className="p-2 text-[#1E9F7C] hover:bg-[#F2FBF9] rounded-md transition-colors"
+                      title="Edit"
+                    >
+                      <FiEdit2 size={18} />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(transfer.id)}
+                      className="p-2 text-[#F31260] hover:bg-[#FFEAEA] rounded-md transition-colors"
+                      title="Delete"
+                    >
+                      <FiTrash2 size={18} />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))
+            ))}
+          </div>
         )}
       </div>
 

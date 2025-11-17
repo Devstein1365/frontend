@@ -8,7 +8,7 @@ import {
   DatePicker,
 } from "../components/ui";
 import { formatCurrency } from "../utils/format";
-import { FiPlus, FiEdit2, FiTrash2, FiCreditCard } from "react-icons/fi";
+import { FiPlus, FiEdit2, FiTrash2, FiCreditCard, FiGrid, FiList } from "react-icons/fi";
 
 const ExpensePage = () => {
   const idCounter = useRef(4);
@@ -16,6 +16,7 @@ const ExpensePage = () => {
   const [editingId, setEditingId] = useState(null);
   const [showConfirm, setShowConfirm] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
+  const [viewMode, setViewMode] = useState("list"); // 'list' or 'grid'
   const [formData, setFormData] = useState({
     amount: "",
     type: "",
@@ -166,8 +167,8 @@ const ExpensePage = () => {
 
       {/* Add Expense Button */}
       {!showForm && (
-        <Button onClick={() => setShowForm(true)} className="w-full">
-          <FiPlus className="mr-2" /> Add New Expense
+        <Button onClick={() => setShowForm(true)} className="w-full md:w-auto md:px-6">
+          <FiPlus className="mr-2" size={18} /> Add New Expense
         </Button>
       )}
 
@@ -298,9 +299,35 @@ const ExpensePage = () => {
 
       {/* Expense List */}
       <div className="space-y-3">
-        <h3 className="text-lg font-semibold text-[#163C30]">
-          Expense History
-        </h3>
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-[#163C30]">
+            Expense History
+          </h3>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setViewMode("list")}
+              className={`p-2 rounded-md transition-colors ${
+                viewMode === "list"
+                  ? "bg-[#1E9F7C] text-white"
+                  : "bg-[#F2FBF9] text-[#163C30] hover:bg-[#D9E8E4]"
+              }`}
+              title="List view"
+            >
+              <FiList size={18} />
+            </button>
+            <button
+              onClick={() => setViewMode("grid")}
+              className={`p-2 rounded-md transition-colors ${
+                viewMode === "grid"
+                  ? "bg-[#1E9F7C] text-white"
+                  : "bg-[#F2FBF9] text-[#163C30] hover:bg-[#D9E8E4]"
+              }`}
+              title="Grid view"
+            >
+              <FiGrid size={18} />
+            </button>
+          </div>
+        </div>
         {expenseList.length === 0 ? (
           <div className="bg-white rounded-lg border border-[#D9E8E4] p-8 text-center">
             <FiCreditCard className="mx-auto text-[#6A6A6A] mb-3" size={48} />
@@ -309,53 +336,61 @@ const ExpensePage = () => {
             </p>
           </div>
         ) : (
-          expenseList.map((expense) => (
-            <div
-              key={expense.id}
-              className="bg-white rounded-lg border border-[#D9E8E4] p-4 hover:shadow-md transition-shadow"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h4 className="font-semibold text-[#163C30]">
-                      {expense.type}
-                    </h4>
-                    <span className="text-xs px-2 py-1 bg-[#FFEAEA] text-[#F31260] rounded">
-                      {expense.category}
-                    </span>
-                  </div>
-                  <p className="text-2xl font-bold text-[#F31260] mb-2">
-                    -{formatCurrency(expense.amount)}
-                  </p>
-                  <div className="flex items-center gap-4 text-sm text-[#6A6A6A]">
-                    <span>{new Date(expense.date).toLocaleDateString()}</span>
-                    <span className="capitalize">{expense.paymentMethod}</span>
-                  </div>
-                  {expense.notes && (
-                    <p className="text-sm text-[#6A6A6A] mt-2">
-                      {expense.notes}
+          <div
+            className={`${
+              viewMode === "grid"
+                ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+                : "space-y-3"
+            }`}
+          >
+            {expenseList.map((expense) => (
+              <div
+                key={expense.id}
+                className="bg-white rounded-lg border border-[#D9E8E4] p-4 hover:shadow-md transition-shadow"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h4 className="font-semibold text-[#163C30]">
+                        {expense.type}
+                      </h4>
+                      <span className="text-xs px-2 py-1 bg-[#FFEAEA] text-[#F31260] rounded">
+                        {expense.category}
+                      </span>
+                    </div>
+                    <p className="text-2xl font-bold text-[#F31260] mb-2">
+                      -{formatCurrency(expense.amount)}
                     </p>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => handleEdit(expense)}
-                    className="p-2 text-[#1E9F7C] hover:bg-[#F2FBF9] rounded-md transition-colors"
-                    title="Edit"
-                  >
-                    <FiEdit2 size={18} />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(expense.id)}
-                    className="p-2 text-[#F31260] hover:bg-[#FFEAEA] rounded-md transition-colors"
-                    title="Delete"
-                  >
-                    <FiTrash2 size={18} />
-                  </button>
+                    <div className="flex items-center gap-4 text-sm text-[#6A6A6A]">
+                      <span>{new Date(expense.date).toLocaleDateString()}</span>
+                      <span className="capitalize">{expense.paymentMethod}</span>
+                    </div>
+                    {expense.notes && (
+                      <p className="text-sm text-[#6A6A6A] mt-2">
+                        {expense.notes}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleEdit(expense)}
+                      className="p-2 text-[#1E9F7C] hover:bg-[#F2FBF9] rounded-md transition-colors"
+                      title="Edit"
+                    >
+                      <FiEdit2 size={18} />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(expense.id)}
+                      className="p-2 text-[#F31260] hover:bg-[#FFEAEA] rounded-md transition-colors"
+                      title="Delete"
+                    >
+                      <FiTrash2 size={18} />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))
+            ))}
+          </div>
         )}
       </div>
 

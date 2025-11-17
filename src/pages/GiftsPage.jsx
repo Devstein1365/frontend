@@ -8,7 +8,7 @@ import {
   DatePicker,
 } from "../components/ui";
 import { formatCurrency } from "../utils/format";
-import { FiPlus, FiEdit2, FiTrash2, FiGift } from "react-icons/fi";
+import { FiPlus, FiEdit2, FiTrash2, FiGift, FiGrid, FiList } from "react-icons/fi";
 
 const GiftsPage = () => {
   const idCounter = useRef(4);
@@ -17,6 +17,7 @@ const GiftsPage = () => {
   const [giftDirection, setGiftDirection] = useState("received");
   const [showConfirm, setShowConfirm] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
+  const [viewMode, setViewMode] = useState("list"); // 'list' or 'grid'
   const [formData, setFormData] = useState({
     amount: "",
     person: "",
@@ -182,8 +183,8 @@ const GiftsPage = () => {
 
       {/* Add Gift Button */}
       {!showForm && (
-        <Button onClick={() => setShowForm(true)} className="w-full">
-          <FiPlus className="mr-2" /> Add New Gift
+        <Button onClick={() => setShowForm(true)} className="w-full md:w-auto md:px-6">
+          <FiPlus className="mr-2" size={18} /> Add New Gift
         </Button>
       )}
 
@@ -294,19 +295,6 @@ const GiftsPage = () => {
               </div>
             </div>
 
-            {/* Date */}
-            <div>
-              <label className="block text-sm font-medium text-[#222E2A] mb-1">
-                Date *
-              </label>
-              <Input
-                type="date"
-                name="date"
-                value={formData.date}
-                onChange={handleChange}
-                required
-              />
-            </div>
 
             {/* Notes - Full Width */}
             <div>
@@ -343,7 +331,33 @@ const GiftsPage = () => {
 
       {/* Gift List */}
       <div className="space-y-3">
-        <h3 className="text-lg font-semibold text-[#163C30]">Gift History</h3>
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-[#163C30]">Gift History</h3>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setViewMode("list")}
+              className={`p-2 rounded-md transition-colors ${
+                viewMode === "list"
+                  ? "bg-[#1E9F7C] text-white"
+                  : "bg-[#F2FBF9] text-[#163C30] hover:bg-[#D9E8E4]"
+              }`}
+              title="List view"
+            >
+              <FiList size={18} />
+            </button>
+            <button
+              onClick={() => setViewMode("grid")}
+              className={`p-2 rounded-md transition-colors ${
+                viewMode === "grid"
+                  ? "bg-[#1E9F7C] text-white"
+                  : "bg-[#F2FBF9] text-[#163C30] hover:bg-[#D9E8E4]"
+              }`}
+              title="Grid view"
+            >
+              <FiGrid size={18} />
+            </button>
+          </div>
+        </div>
         {giftList.length === 0 ? (
           <div className="bg-white rounded-lg border border-[#D9E8E4] p-8 text-center">
             <FiGift className="mx-auto text-[#6A6A6A] mb-3" size={48} />
@@ -352,71 +366,79 @@ const GiftsPage = () => {
             </p>
           </div>
         ) : (
-          giftList.map((gift) => (
-            <div
-              key={gift.id}
-              className="bg-white rounded-lg border border-[#D9E8E4] p-4 hover:shadow-md transition-shadow"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h4 className="font-semibold text-[#163C30]">
-                      {gift.person}
-                    </h4>
-                    <span
-                      className={`text-xs px-2 py-1 rounded ${
+          <div
+            className={`${
+              viewMode === "grid"
+                ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+                : "space-y-3"
+            }`}
+          >
+            {giftList.map((gift) => (
+              <div
+                key={gift.id}
+                className="bg-white rounded-lg border border-[#D9E8E4] p-4 hover:shadow-md transition-shadow"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h4 className="font-semibold text-[#163C30]">
+                        {gift.person}
+                      </h4>
+                      <span
+                        className={`text-xs px-2 py-1 rounded ${
+                          gift.direction === "received"
+                            ? "bg-[#E7F9EE] text-[#17C964]"
+                            : "bg-[#F3E8FF] text-[#9353D3]"
+                        }`}
+                      >
+                        {gift.direction === "received" ? "Received" : "Given"}
+                      </span>
+                      <span className="text-xs px-2 py-1 rounded bg-[#F2FBF9] text-[#163C30]">
+                        {gift.type === "cash" ? "💵 Cash" : "💳 Transfer"}
+                      </span>
+                    </div>
+                    <p
+                      className={`text-2xl font-bold mb-2 ${
                         gift.direction === "received"
-                          ? "bg-[#E7F9EE] text-[#17C964]"
-                          : "bg-[#F3E8FF] text-[#9353D3]"
+                          ? "text-[#17C964]"
+                          : "text-[#9353D3]"
                       }`}
                     >
-                      {gift.direction === "received" ? "Received" : "Given"}
-                    </span>
-                    <span className="text-xs px-2 py-1 rounded bg-[#F2FBF9] text-[#163C30]">
-                      {gift.type === "cash" ? "💵 Cash" : "💳 Transfer"}
-                    </span>
+                      {gift.direction === "received" ? "+" : "-"}
+                      {formatCurrency(gift.amount)}
+                    </p>
+                    <div className="flex items-center gap-4 text-sm text-[#6A6A6A]">
+                      <span>
+                        <span className="font-medium">Purpose:</span>{" "}
+                        {gift.purpose}
+                      </span>
+                      <span>•</span>
+                      <span>{new Date(gift.date).toLocaleDateString()}</span>
+                    </div>
+                    {gift.notes && (
+                      <p className="text-sm text-[#6A6A6A] mt-1">{gift.notes}</p>
+                    )}
                   </div>
-                  <p
-                    className={`text-2xl font-bold mb-2 ${
-                      gift.direction === "received"
-                        ? "text-[#17C964]"
-                        : "text-[#9353D3]"
-                    }`}
-                  >
-                    {gift.direction === "received" ? "+" : "-"}
-                    {formatCurrency(gift.amount)}
-                  </p>
-                  <div className="flex items-center gap-4 text-sm text-[#6A6A6A]">
-                    <span>
-                      <span className="font-medium">Purpose:</span>{" "}
-                      {gift.purpose}
-                    </span>
-                    <span>•</span>
-                    <span>{new Date(gift.date).toLocaleDateString()}</span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleEdit(gift)}
+                      className="p-2 text-[#1E9F7C] hover:bg-[#F2FBF9] rounded-md transition-colors"
+                      title="Edit"
+                    >
+                      <FiEdit2 size={18} />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(gift.id)}
+                      className="p-2 text-[#F31260] hover:bg-[#FFEAEA] rounded-md transition-colors"
+                      title="Delete"
+                    >
+                      <FiTrash2 size={18} />
+                    </button>
                   </div>
-                  {gift.notes && (
-                    <p className="text-sm text-[#6A6A6A] mt-1">{gift.notes}</p>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => handleEdit(gift)}
-                    className="p-2 text-[#1E9F7C] hover:bg-[#F2FBF9] rounded-md transition-colors"
-                    title="Edit"
-                  >
-                    <FiEdit2 size={18} />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(gift.id)}
-                    className="p-2 text-[#F31260] hover:bg-[#FFEAEA] rounded-md transition-colors"
-                    title="Delete"
-                  >
-                    <FiTrash2 size={18} />
-                  </button>
                 </div>
               </div>
-            </div>
-          ))
+            ))}
+          </div>
         )}
       </div>
 
