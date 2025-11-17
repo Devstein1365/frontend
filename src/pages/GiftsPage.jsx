@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Button, Input } from "../components/ui";
+import { Button, Input, Select, ConfirmModal } from "../components/ui";
 import { formatCurrency } from "../utils/format";
 import { FiPlus, FiEdit2, FiTrash2, FiGift } from "react-icons/fi";
 
@@ -8,6 +8,8 @@ const GiftsPage = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [giftDirection, setGiftDirection] = useState("received");
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
   const [formData, setFormData] = useState({
     amount: "",
     person: "",
@@ -101,8 +103,14 @@ const GiftsPage = () => {
   };
 
   const handleDelete = (id) => {
-    if (window.confirm("Are you sure you want to delete this gift entry?")) {
-      setGiftList(giftList.filter((item) => item.id !== id));
+    setDeleteId(id);
+    setShowConfirm(true);
+  };
+
+  const confirmDelete = () => {
+    if (deleteId) {
+      setGiftList(giftList.filter((item) => item.id !== deleteId));
+      setDeleteId(null);
     }
   };
 
@@ -131,7 +139,7 @@ const GiftsPage = () => {
     <div className="space-y-6">
       {/* Header with Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-gradient-to-br from-[#1E9F7C] to-[#14C9A6] rounded-lg p-6 text-white">
+        <div className="bg-linear-to-br from-[#1E9F7C] to-[#14C9A6] rounded-lg p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg opacity-90 mb-1">Gifts Received</h2>
@@ -149,7 +157,7 @@ const GiftsPage = () => {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-[#9353D3] to-[#17C964] rounded-lg p-6 text-white">
+        <div className="bg-linear-to-br from-[#9353D3] to-[#17C964] rounded-lg p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg opacity-90 mb-1">Gifts Given</h2>
@@ -254,16 +262,16 @@ const GiftsPage = () => {
               <label className="block text-sm font-medium text-[#222E2A] mb-1">
                 Type *
               </label>
-              <select
+              <Select
                 name="type"
                 value={formData.type}
                 onChange={handleChange}
+                options={[
+                  { value: "cash", label: "Cash" },
+                  { value: "transfer", label: "Transfer" },
+                ]}
                 required
-                className="w-full border border-[#D9E8E4] rounded-md px-3 py-2 bg-white text-[#222E2A] focus:outline-none focus:ring-2 focus:ring-[#14C9A6]"
-              >
-                <option value="cash">Cash</option>
-                <option value="transfer">Transfer</option>
-              </select>
+              />
             </div>
 
             {/* Date */}
@@ -391,6 +399,18 @@ const GiftsPage = () => {
           ))
         )}
       </div>
+
+      {/* Confirm Delete Modal */}
+      <ConfirmModal
+        isOpen={showConfirm}
+        onClose={() => setShowConfirm(false)}
+        onConfirm={confirmDelete}
+        title="Delete Gift Entry"
+        message="Are you sure you want to delete this gift entry? This action cannot be undone."
+        confirmText="Delete"
+        cancelText="Cancel"
+        variant="danger"
+      />
     </div>
   );
 };

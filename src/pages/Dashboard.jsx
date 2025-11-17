@@ -13,6 +13,7 @@ import IncomePage from "./IncomePage";
 import ExpensePage from "./ExpensePage";
 import TransfersPage from "./TransfersPage";
 import GiftsPage from "./GiftsPage";
+import SettingsPage from "./SettingsPage";
 
 const Dashboard = () => {
   const [activeSection, setActiveSection] = useState("overview");
@@ -78,6 +79,12 @@ const Dashboard = () => {
     // TODO: Send to backend API
   };
 
+  const handleViewAllTransactions = () => {
+    // For now, show income page which has all income transactions
+    // TODO: Create a combined transactions page that shows all types
+    setActiveSection("income");
+  };
+
   return (
     <div className="min-h-screen bg-[#F4F8F7] flex flex-col md:flex-row">
       {/* Sidebar */}
@@ -112,6 +119,8 @@ const Dashboard = () => {
             <TransfersPage />
           ) : activeSection === "gifts" ? (
             <GiftsPage />
+          ) : activeSection === "settings" ? (
+            <SettingsPage />
           ) : (
             <>
               {/* Stats Cards */}
@@ -143,7 +152,10 @@ const Dashboard = () => {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Recent Transactions */}
                 <div className="lg:col-span-2">
-                  <TransactionList transactions={recentTransactions} />
+                  <TransactionList
+                    transactions={recentTransactions}
+                    onViewAll={handleViewAllTransactions}
+                  />
                 </div>
 
                 {/* Quick Stats & Actions */}

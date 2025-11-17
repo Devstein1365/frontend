@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Button, Input } from "../components/ui";
+import { Button, Input, ConfirmModal } from "../components/ui";
 import { formatCurrency } from "../utils/format";
 import { FiPlus, FiEdit2, FiTrash2, FiSend } from "react-icons/fi";
 
@@ -8,6 +8,8 @@ const TransfersPage = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [transferDirection, setTransferDirection] = useState("sent");
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
   const [formData, setFormData] = useState({
     amount: "",
     name: "",
@@ -101,10 +103,14 @@ const TransfersPage = () => {
   };
 
   const handleDelete = (id) => {
-    if (
-      window.confirm("Are you sure you want to delete this transfer entry?")
-    ) {
-      setTransferList(transferList.filter((item) => item.id !== id));
+    setDeleteId(id);
+    setShowConfirm(true);
+  };
+
+  const confirmDelete = () => {
+    if (deleteId) {
+      setTransferList(transferList.filter((item) => item.id !== deleteId));
+      setDeleteId(null);
     }
   };
 
@@ -398,6 +404,18 @@ const TransfersPage = () => {
           ))
         )}
       </div>
+
+      {/* Confirm Delete Modal */}
+      <ConfirmModal
+        isOpen={showConfirm}
+        onClose={() => setShowConfirm(false)}
+        onConfirm={confirmDelete}
+        title="Delete Transfer Entry"
+        message="Are you sure you want to delete this transfer entry? This action cannot be undone."
+        confirmText="Delete"
+        cancelText="Cancel"
+        variant="danger"
+      />
     </div>
   );
 };

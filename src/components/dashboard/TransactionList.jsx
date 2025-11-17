@@ -2,7 +2,7 @@ import React from "react";
 import { formatCurrency } from "../../utils/format";
 import { FiDollarSign, FiCreditCard, FiSend, FiGift } from "react-icons/fi";
 
-const TransactionList = ({ transactions }) => {
+const TransactionList = ({ transactions, onViewAll }) => {
   const getIcon = (type) => {
     switch (type) {
       case "income":
@@ -64,7 +64,10 @@ const TransactionList = ({ transactions }) => {
           ))
         )}
       </div>
-      <button className="w-full mt-4 text-[#1E9F7C] hover:text-[#14C9A6] text-sm font-medium">
+      <button
+        onClick={onViewAll}
+        className="w-full mt-4 text-[#1E9F7C] hover:text-[#14C9A6] text-sm font-medium"
+      >
         View all transactions →
       </button>
     </div>

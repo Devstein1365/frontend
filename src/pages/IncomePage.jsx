@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Button, Input } from "../components/ui";
+import { Button, Input, Select, ConfirmModal } from "../components/ui";
 import { formatCurrency } from "../utils/format";
 import { FiPlus, FiEdit2, FiTrash2, FiDollarSign } from "react-icons/fi";
 
@@ -7,6 +7,8 @@ const IncomePage = () => {
   const idCounter = useRef(4);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
   const [formData, setFormData] = useState({
     amount: "",
     source: "",
@@ -89,8 +91,14 @@ const IncomePage = () => {
   };
 
   const handleDelete = (id) => {
-    if (window.confirm("Are you sure you want to delete this income entry?")) {
-      setIncomeList(incomeList.filter((item) => item.id !== id));
+    setDeleteId(id);
+    setShowConfirm(true);
+  };
+
+  const confirmDelete = () => {
+    if (deleteId) {
+      setIncomeList(incomeList.filter((item) => item.id !== deleteId));
+      setDeleteId(null);
     }
   };
 
@@ -180,20 +188,14 @@ const IncomePage = () => {
               <label className="block text-sm font-medium text-[#222E2A] mb-1">
                 Category *
               </label>
-              <select
+              <Select
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
-                className="w-full border border-[#D9E8E4] rounded-md px-3 py-2 bg-white text-[#222E2A] focus:outline-none focus:ring-2 focus:ring-[#14C9A6]"
+                options={incomeCategories}
+                placeholder="Select category"
                 required
-              >
-                <option value="">Select category</option>
-                {incomeCategories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
             {/* Payment Method */}
@@ -328,6 +330,18 @@ const IncomePage = () => {
           ))
         )}
       </div>
+
+      {/* Confirm Delete Modal */}
+      <ConfirmModal
+        isOpen={showConfirm}
+        onClose={() => setShowConfirm(false)}
+        onConfirm={confirmDelete}
+        title="Delete Income Entry"
+        message="Are you sure you want to delete this income entry? This action cannot be undone."
+        confirmText="Delete"
+        cancelText="Cancel"
+        variant="danger"
+      />
     </div>
   );
 };

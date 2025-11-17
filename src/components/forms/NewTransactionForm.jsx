@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Input } from "../ui";
+import { Button, Input, Select } from "../ui";
 import {
   FiDollarSign,
   FiCreditCard,
@@ -197,20 +197,14 @@ const NewTransactionForm = ({ onClose, onSubmit, initialType = "income" }) => {
           <label className="block text-sm font-medium text-[#222E2A] mb-1">
             Category
           </label>
-          <select
+          <Select
             name="category"
             value={formData.category}
             onChange={handleChange}
-            className="w-full border border-[#D9E8E4] rounded-md px-3 py-2 bg-white text-[#222E2A] focus:outline-none focus:ring-2 focus:ring-[#14C9A6]"
+            options={getCategories()}
+            placeholder="Select category"
             required
-          >
-            <option value="">Select category</option>
-            {getCategories().map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
+          />
         </div>
       )}
 
