@@ -130,41 +130,85 @@ const Dashboard = () => {
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
 
-    const totalIncome = incomeList
-      .filter((item) => {
-        const itemDate = new Date(item.date);
-        return (
-          itemDate.getMonth() === currentMonth &&
-          itemDate.getFullYear() === currentYear
-        );
-      })
+    // Filter function for current month
+    const isCurrentMonth = (dateString) => {
+      const itemDate = new Date(dateString);
+      return (
+        itemDate.getMonth() === currentMonth &&
+        itemDate.getFullYear() === currentYear
+      );
+    };
+
+    // Calculate total income from all sources
+    const incomeFromSalary = incomeList
+      .filter((item) => isCurrentMonth(item.date))
       .reduce((sum, item) => sum + parseFloat(item.amount), 0);
 
-    const totalExpenses = expenseList
-      .filter((item) => {
-        const itemDate = new Date(item.date);
-        return (
-          itemDate.getMonth() === currentMonth &&
-          itemDate.getFullYear() === currentYear
-        );
-      })
+    const incomeFromTransfers = transferList
+      .filter(
+        (item) => item.direction === "received" && isCurrentMonth(item.date)
+      )
       .reduce((sum, item) => sum + parseFloat(item.amount), 0);
 
-    // Calculate biggest expense category
+    const incomeFromGifts = giftList
+      .filter(
+        (item) => item.direction === "received" && isCurrentMonth(item.date)
+      )
+      .reduce((sum, item) => sum + parseFloat(item.amount), 0);
+
+    const totalIncome =
+      incomeFromSalary + incomeFromTransfers + incomeFromGifts;
+
+    // Calculate total expenses from all sources
+    const regularExpenses = expenseList
+      .filter((item) => isCurrentMonth(item.date))
+      .reduce((sum, item) => sum + parseFloat(item.amount), 0);
+
+    const expensesFromTransfers = transferList
+      .filter((item) => item.direction === "sent" && isCurrentMonth(item.date))
+      .reduce((sum, item) => sum + parseFloat(item.amount), 0);
+
+    const expensesFromGifts = giftList
+      .filter((item) => item.direction === "given" && isCurrentMonth(item.date))
+      .reduce((sum, item) => sum + parseFloat(item.amount), 0);
+
+    const totalExpenses =
+      regularExpenses + expensesFromTransfers + expensesFromGifts;
+
+    // Calculate biggest expense category (combining all expense types)
     const categoryTotals = {};
+
+    // Add regular expenses
     expenseList
-      .filter((item) => {
-        const itemDate = new Date(item.date);
-        return (
-          itemDate.getMonth() === currentMonth &&
-          itemDate.getFullYear() === currentYear
-        );
-      })
+      .filter((item) => isCurrentMonth(item.date))
       .forEach((item) => {
-        if (!categoryTotals[item.category]) {
-          categoryTotals[item.category] = 0;
+        const category = item.category || item.type;
+        if (!categoryTotals[category]) {
+          categoryTotals[category] = 0;
         }
-        categoryTotals[item.category] += parseFloat(item.amount);
+        categoryTotals[category] += parseFloat(item.amount);
+      });
+
+    // Add transfers sent as "Transfers" category
+    transferList
+      .filter((item) => item.direction === "sent" && isCurrentMonth(item.date))
+      .forEach((item) => {
+        const category = "Transfers";
+        if (!categoryTotals[category]) {
+          categoryTotals[category] = 0;
+        }
+        categoryTotals[category] += parseFloat(item.amount);
+      });
+
+    // Add gifts given as "Gifts" category
+    giftList
+      .filter((item) => item.direction === "given" && isCurrentMonth(item.date))
+      .forEach((item) => {
+        const category = "Gifts";
+        if (!categoryTotals[category]) {
+          categoryTotals[category] = 0;
+        }
+        categoryTotals[category] += parseFloat(item.amount);
       });
 
     const biggestCategory =
